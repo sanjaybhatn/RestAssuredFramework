@@ -1,0 +1,54 @@
+package stepDefinations;
+
+import static io.restassured.RestAssured.given;
+import static org.junit.Assert.*;
+
+import java.io.IOException;
+
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import io.restassured.builder.ResponseSpecBuilder;
+import io.restassured.http.ContentType;
+import io.restassured.path.json.JsonPath;
+import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
+import resources.APIResources;
+import resources.TestDataBuild;
+import resources.Utils;
+
+public class stepDefinations extends Utils {
+	RequestSpecification res;
+	ResponseSpecification resspec;
+	Response response;
+	TestDataBuild data = new TestDataBuild();
+
+	@Given("Add Place Payload with {string} {string} and {string}")
+	public void add_place_payload(String name, String language, String address) throws IOException {
+
+		
+		res = given().spec(requestSpecification()).body(data.addplacePayload(name,language,address));
+	}
+
+	@When("User Calls {string} with {string} http request")
+	public void user_calls_with_post_http_request(String value,String request) {
+		APIResources resourceapi=APIResources.valueOf(value);
+		System.out.println(resourceapi.getResource());
+		resspec = new ResponseSpecBuilder().expectStatusCode(200).expectContentType(ContentType.JSON).build();
+		response = res.when().post(resourceapi.getResource()).then().spec(resspec).extract().response();
+	}
+
+	@Then("The API call is sucess with status code {int}")
+	public void the_api_call_is_sucess_with_status_code(Integer int1) {
+		assertEquals(response.statusCode(), 200);
+	}
+
+	@Then("{string} in response body is {string}")
+	public void is_response_body_is(String keyValue, String Expectedvalue) {
+		String resp = response.asString();
+		JsonPath js = new JsonPath(resp);
+		assertEquals(js.get(keyValue).toString(), Expectedvalue);
+	}
+
+}

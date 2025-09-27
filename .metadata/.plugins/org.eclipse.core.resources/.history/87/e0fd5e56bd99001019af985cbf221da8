@@ -1,0 +1,13 @@
+package main;
+import static io.restassured.RestAssured.*;
+
+public class OAuthTest {
+
+	public static void main(String[] args) {
+		
+		
+		given
+
+	}
+
+}
